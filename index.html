@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="Convert images between PNG, JPG, WebP, AVIF, GIF, BMP, TIFF, ICO formats. Fast, free, and private.">
+    <meta name="keywords" content="image converter, PNG, JPG, WebP, AVIF, GIF, BMP, TIFF, ICO, format conversion, free tools">
+    <meta name="author" content="ImageFlow">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="English">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="application-name" content="ImageFlow">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ImageFlow">
+    <meta property="og:title" content="ImageFlow - Professional Image Converter">
+    <meta property="og:description" content="Convert images between PNG, JPG, WebP, AVIF, GIF, BMP, TIFF, ICO formats. Fast, free, and private.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="favicon.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ImageFlow - Professional Image Converter">
+    <meta name="twitter:description" content="Convert images between PNG, JPG, WebP, AVIF, GIF, BMP, TIFF, ICO formats. Fast, free, and private.">
+    <meta name="twitter:image" content="favicon.png">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="color-scheme" content="light dark">
+    <title>ImageFlow - Professional Image Converter</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/x-icon" href="favicon.png"> 
+    
+    <!-- React -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- JSZip -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .mono {
+            font-family: 'Space Mono', monospace;
+        }
+        
+        /* Dark Theme */
+        body.dark {
+            background: #0f0f1a;
+            color: #ffffff;
+        }
+        
+        body.dark .gradient-bg {
+            background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 50%);
+        }
+        
+        body.dark .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+        
+        body.dark .card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+        
+        body.dark .drop-zone {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px dashed rgba(99, 102, 241, 0.3);
+        }
+        
+        body.dark .drop-zone:hover {
+            border-color: rgba(99, 102, 241, 0.6);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        body.dark .drop-zone.drag-over {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        body.dark input,
+        body.dark select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+        
+        body.dark input:focus,
+        body.dark select:focus {
+            border-color: #6366f1;
+            outline: none;
+        }
+        
+        /* Light Theme */
+        body.light {
+            background: #ffffff;
+            color: #0f0f1a;
+        }
+        
+        body.light .gradient-bg {
+            background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
+        }
+        
+        body.light .card {
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        
+        body.light .card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.1);
+        }
+        
+        body.light .drop-zone {
+            background: #fafafa;
+            border: 2px dashed rgba(99, 102, 241, 0.3);
+        }
+        
+        body.light .drop-zone:hover {
+            border-color: rgba(99, 102, 241, 0.6);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        body.light .drop-zone.drag-over {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        body.light input,
+        body.light select {
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #0f0f1a;
+        }
+        
+        body.light input:focus,
+        body.light select:focus {
+            border-color: #6366f1;
+            outline: none;
+        }
+        
+        /* Components */
+        .card {
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .drop-zone {
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark .btn-secondary {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+        
+        body.light .btn-secondary {
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            color: #0f0f1a;
+        }
+        
+        body.dark .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        body.light .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.03);
+            border-color: rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+            border: none;
+        }
+        
+        body.dark input[type="range"] {
+            background: linear-gradient(to right, #6366f1 0%, #6366f1 var(--value), rgba(255, 255, 255, 0.1) var(--value), rgba(255, 255, 255, 0.1) 100%);
+        }
+        
+        body.light input[type="range"] {
+            background: linear-gradient(to right, #6366f1 0%, #6366f1 var(--value), rgba(0, 0, 0, 0.1) var(--value), rgba(0, 0, 0, 0.1) 100%);
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.4);
+            border: 3px solid #6366f1;
+            transition: all 0.2s ease;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.6);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.4);
+            border: 3px solid #6366f1;
+            transition: all 0.2s ease;
+        }
+        
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.6);
+        }
+        
+        /* Select */
+        select {
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='14' height='8' viewBox='0 0 14 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%236366f1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 44px;
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        body.dark .badge {
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+        }
+        
+        body.light .badge {
+            background: rgba(99, 102, 241, 0.15);
+            color: #6366f1;
+        }
+        
+        /* Comparison Slider */
+        .comparison-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: ew-resize;
+            user-select: none;
+        }
+        
+        .comparison-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .comparison-divider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #ffffff;
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .comparison-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            font-size: 24px;
+            color: #6366f1;
+            font-weight: bold;
+        }
+        
+        /* Nav */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+        
+        body.dark .nav {
+            background: rgba(15, 15, 26, 0.85);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        body.light .nav {
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Theme Toggle */
+        .theme-toggle {
+            width: 56px;
+            height: 28px;
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        body.light .theme-toggle {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .theme-toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+        }
+        
+        .theme-toggle.active .theme-toggle-slider {
+            left: 31px;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        /* Stats */
+        .stat-card {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        body.dark .stat-card {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        body.light .stat-card {
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+        
+        /* Format Pills */
+        .format-pill {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        body.dark .format-pill {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        body.light .format-pill {
+            background: rgba(0, 0, 0, 0.03);
+        }
+        
+        .format-pill:hover {
+            border-color: #6366f1;
+            transform: translateY(-2px);
+        }
+        
+        .format-pill.active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border-color: transparent;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        body.dark ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        body.dark ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 5px;
+        }
+        
+        body.dark ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.5);
+        }
+        
+        body.light ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.02);
+        }
+        
+        body.light ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 5px;
+        }
+        
+        body.light ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body class="dark">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        // Utilities
+        const formatBytes = (bytes) => {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        };
+
+        const generateId = () => Math.random().toString(36).substr(2, 9);
+
+        // Main App
+        function App() {
+            const [theme, setTheme] = useState('dark');
+            const [files, setFiles] = useState([]);
+            const [format, setFormat] = useState('jpeg');
+            const [quality, setQuality] = useState(80);
+            const [converting, setConverting] = useState(false);
+            const [compareMode, setCompareMode] = useState(false);
+            const fileInputRef = useRef(null);
+
+            const formats = [
+                { value: 'jpeg', label: 'JPEG', desc: 'Best for photos', recommended: true },
+                { value: 'webp', label: 'WebP', desc: 'Smaller than JPEG', recommended: true },
+                { value: 'png', label: 'PNG', desc: 'Lossless (larger)', recommended: false },
+                { value: 'avif', label: 'AVIF', desc: 'Smallest size', recommended: true },
+                { value: 'gif', label: 'GIF', desc: 'For animations', recommended: false },
+                { value: 'bmp', label: 'BMP', desc: 'Uncompressed (huge)', recommended: false },
+                { value: 'tiff', label: 'TIFF', desc: 'Professional use', recommended: false },
+                { value: 'ico', label: 'ICO', desc: 'For favicons', recommended: false }
+            ];
+
+            useEffect(() => {
+                document.body.className = theme;
+            }, [theme]);
+
+            useEffect(() => {
+                const rangeInput = document.querySelector('input[type="range"]');
+                if (rangeInput) {
+                    rangeInput.style.setProperty('--value', `${quality}%`);
+                }
+            }, [quality]);
+
+            const addFiles = (newFiles) => {
+                const images = Array.from(newFiles).filter(f => f.type.startsWith('image/'));
+                const withPreviews = images.map(file => ({
+                    file,
+                    id: generateId(),
+                    preview: URL.createObjectURL(file),
+                    originalSize: file.size,
+                    converted: null
+                }));
+                setFiles(prev => [...prev, ...withPreviews]);
+            };
+
+            const convertImage = (fileObj) => {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        
+                        // For ICO, create a standard 256x256 size
+                        if (format === 'ico') {
+                            canvas.width = 256;
+                            canvas.height = 256;
+                        } else {
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                        }
+                        
+                        const ctx = canvas.getContext('2d');
+                        
+                        // For ICO, center and scale the image
+                        if (format === 'ico') {
+                            const scale = Math.min(256 / img.width, 256 / img.height);
+                            const x = (256 / 2) - (img.width / 2) * scale;
+                            const y = (256 / 2) - (img.height / 2) * scale;
+                            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+                        } else {
+                            ctx.drawImage(img, 0, 0);
+                        }
+
+                        let mimeType = `image/${format}`;
+                        if (format === 'jpeg') mimeType = 'image/jpeg';
+                        if (format === 'tiff') mimeType = 'image/tiff';
+                        if (format === 'ico') mimeType = 'image/x-icon';
+                        
+                        const qualityValue = quality / 100;
+                        
+                        canvas.toBlob((blob) => {
+                            resolve({
+                                blob,
+                                url: URL.createObjectURL(blob),
+                                size: blob.size,
+                                width: canvas.width,
+                                height: canvas.height
+                            });
+                        }, mimeType, qualityValue);
+                    };
+                    img.src = fileObj.preview;
+                });
+            };
+
+            const convertAll = async () => {
+                setConverting(true);
+                const updated = [];
+                for (let file of files) {
+                    const converted = await convertImage(file);
+                    updated.push({ ...file, converted });
+                }
+                setFiles(updated);
+                setConverting(false);
+            };
+
+            const download = (fileObj) => {
+                const a = document.createElement('a');
+                a.href = fileObj.converted.url;
+                const name = fileObj.file.name.split('.').slice(0, -1).join('.');
+                a.download = `${name}.${format}`;
+                a.click();
+            };
+
+            const downloadAll = async () => {
+                if (files.length === 1) {
+                    download(files[0]);
+                    return;
+                }
+                const zip = new JSZip();
+                files.forEach(f => {
+                    if (f.converted) {
+                        const name = f.file.name.split('.').slice(0, -1).join('.');
+                        zip.file(`${name}.${format}`, f.converted.blob);
+                    }
+                });
+                const content = await zip.generateAsync({type: 'blob'});
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(content);
+                a.download = `converted-images-${format}.zip`;
+                a.click();
+            };
+
+            const totalOriginalSize = files.reduce((sum, f) => sum + f.originalSize, 0);
+            const totalConvertedSize = files.reduce((sum, f) => sum + (f.converted?.size || 0), 0);
+            const totalSavings = totalOriginalSize > 0 ? ((totalOriginalSize - totalConvertedSize) / totalOriginalSize * 100) : 0;
+
+            return (
+                <>
+                    <div className="gradient-bg min-h-screen">
+                        {/* Navigation */}
+                        <nav className="nav">
+                            <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background: 'linear-gradient(135deg, #6366f1, #8b5cf6)'}}>
+                                        <span className="text-2xl">🎨</span>
+                                    </div>
+                                    <div>
+                                        <h1 className="text-2xl font-bold">ImageFlow</h1>
+                                        <p className="text-xs opacity-60 mono">v2.0</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex items-center gap-4">
+                                    <div
+                                        className={`theme-toggle ${theme === 'light' ? 'active' : ''}`}
+                                        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                                    >
+                                        <div className="theme-toggle-slider">
+                                            {theme === 'dark' ? '🌙' : '☀️'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </nav>
+
+                        {/* Main Content */}
+                        <main className="max-w-7xl mx-auto px-6 py-12">
+                            {files.length === 0 ? (
+                                <div className="fade-in">
+                                    {/* Hero */}
+                                    <div className="text-center mb-16">
+                                        <h2 className="text-6xl font-bold mb-6">
+                                            Image Format Converter
+                                        </h2>
+                                        <p className="text-xl opacity-70 mb-8">
+                                            Convert images between PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF, and ICO formats
+                                        </p>
+                                        <div className="flex items-center justify-center gap-8 text-sm opacity-60">
+                                            <div className="flex items-center gap-2">
+                                                <span>✨</span>
+                                                <span>No Limits</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span>🚀</span>
+                                                <span>Lightning Fast</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span>🔒</span>
+                                                <span>100% Private</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Drop Zone */}
+                                    <div
+                                        className="drop-zone p-24 text-center max-w-3xl mx-auto"
+                                        onClick={() => fileInputRef.current.click()}
+                                        onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); e.currentTarget.classList.remove('drag-over'); }}
+                                        onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }}
+                                        onDragLeave={(e) => e.currentTarget.classList.remove('drag-over')}
+                                    >
+                                        <div className="text-7xl mb-6">📁</div>
+                                        <h3 className="text-3xl font-bold mb-4">Drop your images here</h3>
+                                        <p className="text-lg opacity-70 mb-8">or click to browse your files</p>
+                                        <div className="flex flex-wrap justify-center gap-2">
+                                            {formats.map(fmt => (
+                                                <span key={fmt.value} className="badge">{fmt.label}</span>
+                                            ))}
+                                        </div>
+                                        <input ref={fileInputRef} type="file" multiple accept="image/*" onChange={(e) => addFiles(e.target.files)} className="hidden" />
+                                    </div>
+
+                                    {/* Features */}
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 max-w-5xl mx-auto">
+                                        <div className="card p-8 text-center">
+                                            <div className="text-4xl mb-4">⚡</div>
+                                            <h3 className="text-xl font-bold mb-2">Instant Conversion</h3>
+                                            <p className="opacity-70">Convert images in seconds with zero waiting time</p>
+                                        </div>
+                                        <div className="card p-8 text-center">
+                                            <div className="text-4xl mb-4">🎛️</div>
+                                            <h3 className="text-xl font-bold mb-2">Quality Control</h3>
+                                            <p className="opacity-70">Adjust compression and maintain perfect quality</p>
+                                        </div>
+                                        <div className="card p-8 text-center">
+                                            <div className="text-4xl mb-4">📊</div>
+                                            <h3 className="text-xl font-bold mb-2">Compare Results</h3>
+                                            <p className="opacity-70">Visual slider to compare before and after</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="fade-in space-y-8">
+                                    {/* Stats */}
+                                    {files.some(f => f.converted) && (
+                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                            <div className="stat-card">
+                                                <div className="text-3xl font-bold mb-1">{files.length}</div>
+                                                <div className="text-sm opacity-70">Images</div>
+                                            </div>
+                                            <div className="stat-card">
+                                                <div className="text-3xl font-bold mb-1">{formatBytes(totalOriginalSize)}</div>
+                                                <div className="text-sm opacity-70">Original Size</div>
+                                            </div>
+                                            <div className="stat-card">
+                                                <div className="text-3xl font-bold mb-1">{formatBytes(totalConvertedSize)}</div>
+                                                <div className="text-sm opacity-70">Converted Size</div>
+                                            </div>
+                                            <div className="stat-card">
+                                                <div className="text-3xl font-bold mb-1" style={{color: totalSavings > 0 ? '#10b981' : '#ef4444'}}>
+                                                    {totalSavings > 0 ? '↓' : '↑'} {Math.abs(totalSavings).toFixed(1)}%
+                                                </div>
+                                                <div className="text-sm opacity-70">Total Change</div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Controls */}
+                                    <div className="card p-8">
+                                        <h3 className="text-2xl font-bold mb-6">Conversion Settings</h3>
+                                        
+                                        {/* Format Selection */}
+                                        <div className="mb-6">
+                                            <label className="block text-sm font-semibold mb-3 opacity-70">Output Format</label>
+                                            <div className="flex flex-wrap gap-3">
+                                                {formats.map(fmt => (
+                                                    <div
+                                                        key={fmt.value}
+                                                        className={`format-pill ${format === fmt.value ? 'active' : ''}`}
+                                                        onClick={() => setFormat(fmt.value)}
+                                                    >
+                                                        <div className="font-bold">{fmt.label} {fmt.recommended && '⭐'}</div>
+                                                        <div className="text-xs opacity-70 mt-1">{fmt.desc}</div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* Quality Slider */}
+                                        {format !== 'png' && format !== 'bmp' && format !== 'gif' && (
+                                            <div className="mb-6">
+                                                <label className="block text-sm font-semibold mb-3 opacity-70">
+                                                    Quality: <span className="mono text-lg" style={{color: '#6366f1'}}>{quality}%</span>
+                                                </label>
+                                                <input
+                                                    type="range"
+                                                    min="10"
+                                                    max="100"
+                                                    value={quality}
+                                                    onChange={(e) => setQuality(parseInt(e.target.value))}
+                                                    className="w-full"
+                                                />
+                                                <div className="flex justify-between text-xs opacity-50 mt-2">
+                                                    <span>Smaller file (70-80%)</span>
+                                                    <span>Better quality (85-95%)</span>
+                                                </div>
+                                                <p className="text-xs opacity-60 mt-3">
+                                                    💡 Tip: 80% quality offers the best balance between size and quality
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        {/* Action Buttons */}
+                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                            <button onClick={convertAll} disabled={converting} className="btn-primary">
+                                                {converting ? (
+                                                    <>
+                                                        <span className="loading mr-2"></span>
+                                                        Converting...
+                                                    </>
+                                                ) : (
+                                                    `Convert to ${format.toUpperCase()}`
+                                                )}
+                                            </button>
+                                            {files.some(f => f.converted) && (
+                                                <button onClick={downloadAll} className="btn-primary">
+                                                    Download All
+                                                </button>
+                                            )}
+                                            <button onClick={() => setCompareMode(!compareMode)} className={compareMode ? 'btn-primary' : 'btn-secondary'}>
+                                                {compareMode ? '✓ Comparing' : 'Compare Mode'}
+                                            </button>
+                                            <button onClick={() => fileInputRef.current.click()} className="btn-secondary">
+                                                Add More Files
+                                            </button>
+                                            <input ref={fileInputRef} type="file" multiple accept="image/*" onChange={(e) => addFiles(e.target.files)} className="hidden" />
+                                        </div>
+                                    </div>
+
+                                    {/* Files Grid */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        {files.map((file, index) => (
+                                            <div key={file.id} className="card overflow-hidden" style={{animationDelay: `${index * 0.05}s`}}>
+                                                {compareMode && file.converted ? (
+                                                    <ComparisonView original={file.preview} converted={file.converted.url} />
+                                                ) : (
+                                                    <img
+                                                        src={file.converted ? file.converted.url : file.preview}
+                                                        alt=""
+                                                        className="w-full h-64 object-cover"
+                                                    />
+                                                )}
+                                                
+                                                <div className="p-5">
+                                                    <p className="font-semibold truncate mb-4">{file.file.name}</p>
+                                                    
+                                                    {file.converted && (
+                                                        <div className="space-y-3 mb-4">
+                                                            <div className="flex justify-between text-sm">
+                                                                <span className="opacity-70">Original</span>
+                                                                <span className="font-semibold mono">{formatBytes(file.originalSize)}</span>
+                                                            </div>
+                                                            <div className="flex justify-between text-sm">
+                                                                <span className="opacity-70">Converted</span>
+                                                                <span className="font-semibold mono">{formatBytes(file.converted.size)}</span>
+                                                            </div>
+                                                            <div className="flex justify-between text-sm">
+                                                                <span className="opacity-70">Dimensions</span>
+                                                                <span className="font-semibold mono">{file.converted.width} × {file.converted.height}</span>
+                                                            </div>
+                                                            <div className="flex justify-between text-sm">
+                                                                <span className="opacity-70">Change</span>
+                                                                <span className="font-bold" style={{
+                                                                    color: file.converted.size < file.originalSize ? '#10b981' : '#ef4444'
+                                                                }}>
+                                                                    {file.converted.size < file.originalSize ? '↓' : '↑'} 
+                                                                    {Math.abs(Math.round((1 - file.converted.size / file.originalSize) * 100))}%
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    
+                                                    {file.converted && (
+                                                        <button onClick={() => download(file)} className="btn-primary w-full">
+                                                            Download
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Clear All Button */}
+                                    <div className="text-center">
+                                        <button onClick={() => setFiles([])} className="btn-secondary">
+                                            Clear All Files
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </main>
+
+                        {/* Footer */}
+                        <footer className="text-center py-12 opacity-50">
+                            <p className="text-sm mb-2">🔒 100% Client-Side • Zero Uploads • Your Privacy Guaranteed</p>
+                            <p className="text-xs mono">All conversions happen locally in your browser</p>
+                        </footer>
+                    </div>
+                </>
+            );
+        }
+
+        // Comparison View Component
+        function ComparisonView({ original, converted }) {
+            const [position, setPosition] = useState(50);
+            const containerRef = useRef(null);
+            const isDragging = useRef(false);
+
+            const handleMove = (clientX) => {
+                if (!containerRef.current) return;
+                const rect = containerRef.current.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const percent = (x / rect.width) * 100;
+                setPosition(Math.max(0, Math.min(100, percent)));
+            };
+
+            useEffect(() => {
+                const handleMouseMove = (e) => {
+                    if (isDragging.current) handleMove(e.clientX);
+                };
+                const handleMouseUp = () => {
+                    isDragging.current = false;
+                };
+                document.addEventListener('mousemove', handleMouseMove);
+                document.addEventListener('mouseup', handleMouseUp);
+                return () => {
+                    document.removeEventListener('mousemove', handleMouseMove);
+                    document.removeEventListener('mouseup', handleMouseUp);
+                };
+            }, []);
+
+            return (
+                <div
+                    ref={containerRef}
+                    className="comparison-container"
+                    onMouseDown={() => isDragging.current = true}
+                    onTouchMove={(e) => handleMove(e.touches[0].clientX)}
+                >
+                    <img src={converted} alt="Converted" className="comparison-image" />
+                    <div className="absolute inset-0 overflow-hidden" style={{width: `${position}%`}}>
+                        <img src={original} alt="Original" className="comparison-image" style={{width: containerRef.current ? `${containerRef.current.offsetWidth}px` : '100%'}} />
+                    </div>
+                    <div className="comparison-divider" style={{left: `${position}%`}}>
+                        <div className="comparison-handle">⇄</div>
+                    </div>
+                    <div className="absolute top-4 left-4 badge">ORIGINAL</div>
+                    <div className="absolute top-4 right-4 badge">CONVERTED</div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
